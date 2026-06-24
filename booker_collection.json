@@ -1,0 +1,282 @@
+{
+  "info": {
+    "_postman_id": "8bd7e3e9-8d9e-4832-9525-16e482cc5707",
+    "name": "Booker CRUD Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "25907845"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Auth — статус 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Токен получен\", () => {\r",
+              "    pm.expect(pm.response.json().token).to.be.a(\"string\").and.to.have.lengthOf.at.least(1);\r",
+              "});\r",
+              "\r",
+              "pm.collectionVariables.set(\"bkToken\", pm.response.json().token);\r",
+              "\r",
+              "// Fail-fast: если авторизация упала — дальше нет смысла идти\r",
+              "if (pm.response.code !== 200) {\r",
+              "    postman.setNextRequest(null);\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"password123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/auth",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "auth"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Booking",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.variables.set(\"bk_firstname\", pm.iterationData.get(\"firstname\"));\r",
+              "pm.variables.set(\"bk_lastname\", pm.iterationData.get(\"lastname\"));\r",
+              "pm.variables.set(\"bk_price\", pm.iterationData.get(\"totalprice\"));\r",
+              "pm.variables.set(\"bk_deposit\", pm.iterationData.get(\"depositpaid\"));\r",
+              "pm.variables.set(\"bk_checkin\", pm.iterationData.get(\"checkin\"));\r",
+              "pm.variables.set(\"bk_checkout\", pm.iterationData.get(\"checkout\"));\r",
+              "pm.variables.set(\"bk_needs\", pm.iterationData.get(\"additionalneeds\"));"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Бронирование создано — статус 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"В ответе есть bookingid\", () => {\r",
+              "    pm.expect(pm.response.json().bookingid).to.be.a(\"number\");\r",
+              "});\r",
+              "\r",
+              "pm.collectionVariables.set(\"bkId\", pm.response.json().bookingid);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"{{bk_firstname}}\",\r\n    \"lastname\": \"{{bk_lastname}}\",\r\n    \"totalprice\": {{bk_price}},\r\n    \"depositpaid\": {{bk_deposit}},\r\n    \"bookingdates\": {\r\n        \"checkin\": \"{{bk_checkin}}\",\r\n        \"checkout\": \"{{bk_checkout}}\"\r\n    },\r\n    \"additionalneeds\": \"{{bk_needs}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/booking",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verify Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const jsonData = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));\r",
+              "\r",
+              "pm.test(\"Имя совпадает с CSV\", () => {\r",
+              "    pm.expect(jsonData.firstname).to.equal(pm.iterationData.get(\"firstname\"));\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Фамилия совпадает с CSV\", () => {\r",
+              "    pm.expect(jsonData.lastname).to.equal(pm.iterationData.get(\"lastname\"));\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Цена совпадает с CSV\", () => {\r",
+              "    pm.expect(jsonData.totalprice).to.equal(parseInt(pm.iterationData.get(\"totalprice\")));\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Даты заезда/выезда совпадают\", () => {\r",
+              "    pm.expect(jsonData.bookingdates.checkin).to.equal(pm.iterationData.get(\"checkin\"));\r",
+              "    pm.expect(jsonData.bookingdates.checkout).to.equal(pm.iterationData.get(\"checkout\"));\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/booking/{{bkId}}",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "booking",
+            "{{bkId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Обновление прошло — статус 200\", () => {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bkToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"Updated_{{bk_firstname}}\",\r\n    \"lastname\": \"{{bk_lastname}}\",\r\n    \"totalprice\": {{bk_price}},\r\n    \"depositpaid\": {{bk_deposit}},\r\n    \"bookingdates\": {\r\n        \"checkin\": \"{{bk_checkin}}\",\r\n        \"checkout\": \"{{bk_checkout}}\"\r\n    },\r\n    \"additionalneeds\": \"{{bk_needs}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/booking/{{bkId}}",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "booking",
+            "{{bkId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Удаление прошло — статус 201\", () => {\r",
+              "    pm.response.to.have.status(201);\r",
+              "});\r",
+              "\r",
+              "// Чистим переменную после удаления\r",
+              "pm.collectionVariables.unset(\"bkId\")"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bkToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/booking/{{bkId}}",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "booking",
+            "{{bkId}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "bkToken",
+      "value": ""
+    }
+  ]
+}

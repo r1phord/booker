@@ -1,0 +1,5 @@
+firstname,lastname,totalprice,depositpaid,checkin,checkout,additionalneeds
+Jim,Brown,150,true,2025-06-01,2025-06-07,Breakfast
+Sally,Jones,220,false,2025-07-10,2025-07-15,Dinner
+Bob,Smith,350,true,2025-08-01,2025-08-08,Airport taxi
+Alice,Davis,99,true,2025-09-15,2025-09-20,None
