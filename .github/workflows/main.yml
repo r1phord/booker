@@ -1,0 +1,43 @@
+name: Restful-Booker API Tests
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Newman & Reporter
+        run: |
+          npm install -g newman newman-reporter-htmlextra
+          mkdir -p results
+
+      - name: Run API Tests with CSV
+        run: |
+          newman run booker_collection.json \
+            -e booker_env.json \
+            -d booker_testdata.csv \
+            --env-var "baseUrl=https://restful-booker.herokuapp.com" \
+            --env-var "bk_pass=${{ secrets.BOOKER_PASSWORD }}" \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export results/report.html \
+            --delay-request 500
+
+      - name: Upload HTML Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-test-report
+          path: results/report.html
+          retention-days: 14
